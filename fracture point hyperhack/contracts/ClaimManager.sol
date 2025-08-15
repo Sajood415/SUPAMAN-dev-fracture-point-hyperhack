@@ -9,7 +9,7 @@ import "./RankBadge.sol";
 contract ClaimManager is Ownable {
     FPToken public fpToken;
     RankBadge public rankBadge;
-    address public alithOracle; // Keep public for reading
+    address public alithOracle;
     mapping(address => mapping(uint256 => bool)) public claimed;
     uint256 public currentSeason;
     uint256 private nextRankBadgeTokenId;
@@ -20,27 +20,25 @@ contract ClaimManager is Ownable {
     mapping(uint256 => string) public rankMetadataURIs;
 
 
-    // --- Events ---
     event BadgeClaimed(address indexed player, uint256 season, uint256 xpBurned, uint256 tokenId);
     event SeasonAdvanced(uint256 newSeason);
-    event AlithSet(address newAlith); // Still useful for constructor event
+    event AlithSet(address newAlith);
     event KarmaEvaluationRequested(uint256 indexed requestId, address indexed player, string playerDataUrl, bytes32 playerDataHash);
 
 
-    // MODIFIED CONSTRUCTOR: Now accepts _alithOracle as a parameter
     constructor(address initialOwner, address _fpToken, address _rankBadge, address _alithOracle)
         Ownable(initialOwner)
     {
         require(_fpToken != address(0), "ClaimManager: FPToken address cannot be zero");
         require(_rankBadge != address(0), "ClaimManager: RankBadge address cannot be zero");
-        require(_alithOracle != address(0), "ClaimManager: Alith oracle cannot be zero address"); // Add this check
+        require(_alithOracle != address(0), "ClaimManager: Alith oracle cannot be zero address");
         fpToken = FPToken(_fpToken);
         rankBadge = RankBadge(_rankBadge);
-        alithOracle = _alithOracle; // Set alithOracle here directly
+        alithOracle = _alithOracle;
         currentSeason = 1;
         nextRankBadgeTokenId = 1;
         nextRequestId = 1;
-        emit AlithSet(_alithOracle); // Emit event for consistency
+        emit AlithSet(_alithOracle);
         console.log("ClaimManager: Constructor called. Alith Oracle set to:", _alithOracle);
     }
 
@@ -100,5 +98,14 @@ contract ClaimManager is Ownable {
     function setRankBadgeAddress(address _newRankBadgeAddress) public onlyOwner {
         require(_newRankBadgeAddress != address(0), "ClaimManager: RankBadge address cannot be zero");
         rankBadge = RankBadge(_newRankBadgeAddress);
+    }
+
+    /**
+     * @dev Owner can update the Alith Oracle address later if needed
+     */
+    function setAlithOracle(address newAlith) external onlyOwner {
+        require(newAlith != address(0), "ClaimManager: Alith oracle cannot be zero address");
+        alithOracle = newAlith;
+        emit AlithSet(newAlith);
     }
 }

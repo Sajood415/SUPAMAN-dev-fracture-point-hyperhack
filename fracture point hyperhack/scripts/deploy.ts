@@ -7,20 +7,20 @@ dotenv.config();
 
 let ALITH_ORACLE_FROM_ENV: string | undefined = process.env.ALITH_ORACLE;
 
-if (!ALITH_ORACLE_FROM_ENV) {
-    throw new Error("❌ ALITH_ORACLE environment variable is not set in .env.");
-}
-
-try {
-    ALITH_ORACLE_FROM_ENV = ethers.getAddress(ALITH_ORACLE_FROM_ENV);
-} catch (e: any) {
-    throw new Error(`❌ ALITH_ORACLE "${ALITH_ORACLE_FROM_ENV}" from .env is not a valid Ethereum address: ${e.message}`);
-}
-
 async function main() {
     const [deployer] = await ethers.getSigners();
     console.log("🚀 Deploying contracts with account:", deployer.address);
-    console.log("DEBUG JS: Alith Oracle Address (from .env) being used:", ALITH_ORACLE_FROM_ENV);
+    if (!ALITH_ORACLE_FROM_ENV) {
+        ALITH_ORACLE_FROM_ENV = deployer.address;
+        console.log("ALITH_ORACLE not set in .env. Defaulting to deployer:", ALITH_ORACLE_FROM_ENV);
+    } else {
+        try {
+            ALITH_ORACLE_FROM_ENV = ethers.getAddress(ALITH_ORACLE_FROM_ENV);
+        } catch (e: any) {
+            throw new Error(`❌ ALITH_ORACLE "${ALITH_ORACLE_FROM_ENV}" from .env is not a valid Ethereum address: ${e.message}`);
+        }
+        console.log("Using ALITH_ORACLE from .env:", ALITH_ORACLE_FROM_ENV);
+    }
 
     // Store deployed addresses here
     const deployedAddresses: { [key: string]: string } = {};
